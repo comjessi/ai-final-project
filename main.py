@@ -9,6 +9,7 @@
     13주차의 첫 번째 일입니다. 고치기 전에 「명세」부터 복원하세요.
 """
 import csv
+import re
 
 import config
 
@@ -33,7 +34,10 @@ def 정제(행들, 설정):
             continue
 
         try:
-            값 = int(원값)
+            수치 = 원값.strip()
+            if 설정["이름"] == "가계부" and re.fullmatch(r"[+-]?[0-9]{1,3}(?:,[0-9]{3})+", 수치):
+                수치 = 수치.replace(",", "")
+            값 = int(수치)
         except ValueError:
             버림["숫자가 아님"] += 1
             continue
