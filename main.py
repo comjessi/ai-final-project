@@ -8,6 +8,7 @@
     이 코드는 어딘가 고장나 있습니다. 어디가 왜 고장났는지 찾는 것이
     13주차의 첫 번째 일입니다. 고치기 전에 「명세」부터 복원하세요.
 """
+import argparse
 import csv
 import re
 
@@ -89,7 +90,21 @@ def 분석하고_출력하기(남김, 설정):
         print("전체 평균: 분석할 행이 없습니다")
 
 
+def 결과_내보내기(경로, 남김, 설정):
+    """화면에서 집계한 분류별 결과를 CSV 파일로 저장한다."""
+    묶음 = 묶기(남김)
+    with open(경로, "w", encoding="utf-8-sig", newline="") as 파일:
+        출력 = csv.writer(파일)
+        단위 = 설정["단위"]
+        출력.writerow(["분류", f"합계({단위})", "건수", f"최댓값({단위})"])
+        for 분류 in sorted(묶음, key=lambda 이름: 묶음[이름][0], reverse=True):
+            출력.writerow([분류, *묶음[분류]])
+
+
 def main():
+    명령 = argparse.ArgumentParser(description="기록 CSV를 분류별로 분석합니다.")
+    명령.add_argument("--export", metavar="CSV", help="분류별 집계를 CSV로 저장합니다.")
+    옵션 = 명령.parse_args()
     설정 = config.설정()
     print("=== %s 분석 ===" % 설정["이름"])
 
@@ -103,6 +118,9 @@ def main():
         " · ".join("%s %d" % (k, v) for k, v in 버림.items())))
 
     분석하고_출력하기(남김, 설정)
+    if 옵션.export:
+        결과_내보내기(옵션.export, 남김, 설정)
+        print(f"집계 결과 저장: {옵션.export}")
 
 
 if __name__ == "__main__":
